@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Energy Basics</title>
+  <style>
+    :root {
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --text: #1f2937;
+      --accent: #2f8df3;
+      --radius: 20px;
+      --border: #e5e7eb;
+      --button-bg: #f8fafc;
+      --button-active: #dbeafe;
+      --success-bg: #fff7cc;
+      --success-border: #f5c542;
+      --success-text: #8a5a00;
+      --correct: #4ade80;
+      --incorrect: #f87171;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .page {
+      max-width: 900px;
+      width: 100%;
+    }
+
+    h1 {
+      text-align: center;
+      margin: 0 0 20px;
+    }
+
+    .diagram {
+      width: 100%;
+      border-radius: var(--radius);
+      margin-bottom: 25px;
+      display: block;
+      background: #ffffff;
+    }
+
+    .section {
+      background: var(--card);
+      border-radius: var(--radius);
+      margin-bottom: 15px;
+      overflow: visible;
+      border: 1px solid var(--border);
+    }
+
+    .section-header {
+      padding: 15px;
+      cursor: pointer;
+      font-weight: bold;
+      background: #e5e7eb;
+      border-radius: var(--radius) var(--radius) 0 0;
+      user-select: none;
+    }
+
+    .section-content {
+      display: none;
+      padding: 15px;
+      line-height: 1.6;
+      overflow: visible;
+    }
+
+    .section.open .section-content {
+      display: block;
+    }
+
+    .toggle-level {
+      margin-bottom: 12px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .toggle-level button,
+    .quiz button {
+      cursor: pointer;
+      border: 1px solid #9ca3af;
+      background: var(--button-bg);
+      border-radius: 4px;
+      padding: 6px 10px;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    .toggle-level button.active {
+      background: var(--button-active);
+      border-color: var(--accent);
+      font-weight: bold;
+    }
+
+    .highlight {
+      color: var(--accent);
+      font-weight: bold;
+      position: relative;
+      cursor: help;
+      display: inline-block;
+      text-decoration: underline dotted;
+      text-underline-offset: 2px;
+    }
+
+    .highlight::after {
+      content: attr(title);
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      background: #111;
+      color: #fff;
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      line-height: 1.35;
+      white-space: normal;
+      width: max-content;
+      min-width: 140px;
+      max-width: 220px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.18);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 20;
+    }
+
+    .highlight::before {
+      content: "";
+      position: absolute;
+      top: 100%;
+      left: 14px;
+      border-width: 6px;
+      border-style: solid;
+      border-color: transparent transparent #111 transparent;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 21;
+    }
+
+    .highlight:hover::after,
+    .highlight:hover::before,
+    .highlight:focus::after,
+    .highlight:focus::before {
+      opacity: 1;
+    }
+
+    .quiz {
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .quiz p {
+      margin: 0 0 8px;
+      font-weight: bold;
+    }
+
+    .quiz-buttons {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .quiz button:disabled {
+      opacity: 0.95;
+      cursor: default;
+    }
+
+    .sun-success {
+      display: none;
+      margin: 24px auto 8px;
+      width: fit-content;
+      text-align: center;
+      background: var(--success-bg);
+      border: 3px solid var(--success-border);
+      border-radius: 999px;
+      padding: 12px 18px;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.12);
+      animation: glow 1.2s ease-in-out infinite alternate;
+    }
+
+    .sun-success.show {
+      display: block;
+    }
+
+    .sun-icon {
+      font-size: 2rem;
+      display: block;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    .sun-text {
+      font-weight: bold;
+      color: var(--success-text);
+      font-size: 1rem;
+    }
+
+    @keyframes glow {
+      from {
+        transform: scale(1);
+        box-shadow: 0 8px 18px rgba(0,0,0,0.12);
+      }
+      to {
+        transform: scale(1.04);
+        box-shadow: 0 0 20px rgba(245, 197, 66, 0.75);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <h1>Energy Basics</h1>
+
+    <img src="energy-diagram.png" class="diagram" alt="Diagram showing energy from the sun" />
+
+    <div class="section" onclick="toggle(this)">
+      <div class="section-header">Light Energy</div>
+      <div class="section-content">
+        <div class="toggle-level">
+          <button type="button" class="level-btn active" onclick="setLevel(event, this, 'medium')">Default</button>
+          <button type="button" class="level-btn" onclick="setLevel(event, this, 'easy')">Easier</button>
+          <button type="button" class="level-btn" onclick="setLevel(event, this, 'hard')">Harder</button>
+        </div>
+
+        <p class="text easy" style="display:none;">
+          <span class="highlight" title="energy from the sun that helps us see" tabindex="0">Light energy</span> comes from the sun and helps us see. It travels as <span class="highlight" title="moving patterns of energy" tabindex="0">waves</span> and can warm things up. This is why the sun feels hot on your skin. Light can turn into <span class="highlight" title="heat energy" tabindex="0">thermal energy</span>. Some surfaces absorb more light than others.
+        </p>
+
+        <p class="text medium">
+          <span class="highlight" title="energy from the sun that helps us see" tabindex="0">Light energy</span> travels as <span class="highlight" title="moving patterns of energy" tabindex="0">waves</span> from the sun and does not need a medium to move through space. It allows us to see objects and can be absorbed by surfaces. When absorbed, it changes into <span class="highlight" title="heat energy" tabindex="0">thermal energy</span> and warms objects. Dark surfaces absorb more light and heat up faster. This explains how the sun warms the Earth.
+        </p>
+
+        <p class="text hard" style="display:none;">
+          <span class="highlight" title="energy carried from the sun as electromagnetic waves" tabindex="0">Light energy</span> travels as <span class="highlight" title="repeating disturbances that transfer energy" tabindex="0">waves</span> from the sun and forms part of the <span class="highlight" title="the full range of visible and invisible light" tabindex="0">electromagnetic spectrum</span>. It propagates through the <span class="highlight" title="empty space with no matter" tabindex="0">vacuum</span> of space without requiring a material medium. When radiant energy is absorbed by a surface, it is transformed into <span class="highlight" title="energy associated with particle motion and temperature" tabindex="0">thermal energy</span>. Materials with low reflectivity and high absorption coefficients convert more incoming radiation into heat. This process is a major driver of energy transfer in Earth systems.
+        </p>
+
+        <div class="quiz">
+          <p>Light energy needs a medium to travel.</p>
+          <div class="quiz-buttons">
+            <button type="button" onclick="check(event, this, false)">True</button>
+            <button type="button" onclick="check(event, this, true)">False</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section" onclick="toggle(this)">
+      <div class="section-header">Heat Energy</div>
+      <div class="section-content">
+        <div class="toggle-level">
+          <button type="button" class="level-btn active" onclick="setLevel(event, this, 'medium')">Default</button>
+          <button type="button" class="level-btn" onclick="setLevel(event, this, 'easy')">Easier</button>
+          <button type="button" class="level-btn" onclick="setLevel(event, this, 'hard')">Harder</button>
+        </div>
+
+        <p class="text easy" style="display:none;">
+          <span class="highlight" title="heat energy" tabindex="0">Thermal energy</span> makes things warm. It moves from hot places to cooler places. Heating can make objects bigger through <span class="highlight" title="getting larger when heated" tabindex="0">expansion</span>. Cooling can make them smaller. Tiny <span class="highlight" title="very small parts of matter" tabindex="0">particles</span> move differently when something heats or cools.
+        </p>
+
+        <p class="text medium">
+          Heat energy, also called <span class="highlight" title="heat energy" tabindex="0">thermal energy</span>, is the energy of moving <span class="highlight" title="very small parts that make up matter" tabindex="0">particles</span>. It moves from warmer areas to cooler areas. When heated, particles move faster and spread out, causing <span class="highlight" title="getting larger when heated" tabindex="0">expansion</span>. When cooled, particles slow down and contract. This explains how materials change when heated or cooled.
+        </p>
+
+        <p class="text hard" style="display:none;">
+          <span class="highlight" title="energy associated with particle motion and temperature" tabindex="0">Thermal energy</span> arises from the kinetic behaviour of <span class="highlight" title="tiny units that make up matter" tabindex="0">particles</span> within a substance. As internal energy increases, average particle motion increases, often producing <span class="highlight" title="an increase in volume when heated" tabindex="0">expansion</span> as spacing between particles becomes greater. When thermal energy decreases, particle motion slows and the material usually contracts. Net heat transfer occurs spontaneously from regions of higher temperature to regions of lower temperature until <span class="highlight" title="a balanced temperature state" tabindex="0">thermal equilibrium</span> is reached. These changes are explained by the particle model and are central to understanding heating and cooling in matter.
+        </p>
+
+        <div class="quiz">
+          <p>Heat moves from cold objects to hot objects.</p>
+          <div class="quiz-buttons">
+            <button type="button" onclick="check(event, this, false)">True</button>
+            <button type="button" onclick="check(event, this, true)">False</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section" onclick="toggle(this)">
+      <div class="section-header">Conduction</div>
+      <div class="section-content">
+        <div class="toggle-level">
+          <button type="button" class="level-btn active" onclick="setLevel(event, this, 'medium')">Default</button>
+          <button type="button" class="level-btn" onclick="setLevel(event, this, 'easy')">Easier</button>
+          <button type="button" class="level-btn" onclick="setLevel(event, this, 'hard')">Harder</button>
+        </div>
+
+        <p class="text easy" style="display:none;">
+          <span class="highlight" title="heat transfer through a material" tabindex="0">Conduction</span> is how heat moves through <span class="highlight" title="materials with a fixed shape" tabindex="0">solids</span>. Heat passes from one part to another. Metals are very good <span class="highlight" title="materials that let heat move easily" tabindex="0">conductors</span>. A spoon in hot soup is a good example. The object stays still while the heat moves.
+        </p>
+
+        <p class="text medium">
+          <span class="highlight" title="heat transfer through a material" tabindex="0">Conduction</span> is the transfer of heat through <span class="highlight" title="materials with a fixed shape" tabindex="0">solids</span> without the material moving. Energy passes from particle to particle. Metals are good <span class="highlight" title="materials that let heat move easily" tabindex="0">conductors</span>, while materials like plastic are not. This is why a metal spoon gets hot in soup. The energy moves through the object even though it stays still.
+        </p>
+
+        <p class="text hard" style="display:none;">
+          <span class="highlight" title="thermal energy transfer through direct particle interaction" tabindex="0">Conduction</span> is heat transfer through <span class="highlight" title="materials whose particles remain in fixed positions relative to each other" tabindex="0">solids</span> in which neighbouring particles <span class="highlight" title="move back and forth rapidly about fixed positions" tabindex="0">vibrate</span> and transfer kinetic energy. In conductive materials, especially metals, energy is transferred efficiently because particles are closely packed and mobile electrons can assist the process. These materials function as effective <span class="highlight" title="substances that allow heat to move through them easily" tabindex="0">conductors</span>. The rate of conduction depends on the material’s structure, temperature gradient, and thickness. No bulk movement of the substance occurs during this mode of transfer.
+        </p>
+
+        <div class="quiz">
+          <p>Conduction mainly happens in solids.</p>
+          <div class="quiz-buttons">
+            <button type="button" onclick="check(event, this, true)">True</button>
+            <button type="button" onclick="check(event, this, false)">False</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section" onclick="toggle(this)">
+      <div class="section-header">Convection</div>
+      <div class="section-content">
+        <div class="toggle-level">
+          <button type="button" class="level-btn active" onclick="setLevel(event, this, 'medium')">Default</button>
+          <button type="button" class="level-btn" onclick="setLevel(event, this, 'easy')">Easier</button>
+          <button type="button" class="level-btn" onclick="setLevel(event, this, 'hard')">Harder</button>
+        </div>
+
+        <p class="text easy" style="display:none;">
+          <span class="highlight" title="heat transfer in moving liquids or gases" tabindex="0">Convection</span> is heat moving in liquids and gases. Warm <span class="highlight" title="a liquid or a gas" tabindex="0">fluid</span> rises and cool fluid sinks. This happens because warm fluid becomes less <span class="highlight" title="how tightly packed matter is" tabindex="0">dense</span>. The movement spreads heat around. This can happen in air and water.
+        </p>
+
+        <p class="text medium">
+          <span class="highlight" title="heat transfer in moving liquids or gases" tabindex="0">Convection</span> is the transfer of heat in liquids and gases through movement. Warm <span class="highlight" title="a liquid or a gas" tabindex="0">fluid</span> rises because it is less <span class="highlight" title="how tightly packed matter is" tabindex="0">dense</span>. Cooler fluid sinks, creating a cycle. This movement spreads heat through the system. It happens in air, water, and even inside the Earth.
+        </p>
+
+        <p class="text hard" style="display:none;">
+          <span class="highlight" title="thermal energy transfer caused by the movement of fluids" tabindex="0">Convection</span> occurs when a <span class="highlight" title="a substance that flows, such as a liquid or gas" tabindex="0">fluid</span> changes <span class="highlight" title="mass packed into a given volume" tabindex="0">density</span> in response to temperature differences. Warmer regions become less dense and rise, while cooler, denser regions sink, establishing a circulating <span class="highlight" title="a repeating loop of rising and sinking fluid" tabindex="0">convection current</span>. This continual motion redistributes thermal energy throughout the system. Convection helps explain atmospheric circulation, ocean currents, and heat transfer in boiling water. It is a major mechanism by which heat is transported through Earth systems.
+        </p>
+
+        <div class="quiz">
+          <p>Convection occurs in liquids and gases.</p>
+          <div class="quiz-buttons">
+            <button type="button" onclick="check(event, this, true)">True</button>
+            <button type="button" onclick="check(event, this, false)">False</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section" onclick="toggle(this)">
+      <div class="section-header">Radiation</div>
+      <div class="section-content">
+        <div class="toggle-level">
+          <button type="button" class="level-btn active" onclick="setLevel(event, this, 'medium')">Default</button>
+          <button type="button" class="level-btn" onclick="setLevel(event, this, 'easy')">Easier</button>
+          <button type="button" class="level-btn" onclick="setLevel(event, this, 'hard')">Harder</button>
+        </div>
+
+        <p class="text easy" style="display:none;">
+          <span class="highlight" title="energy transfer by waves" tabindex="0">Radiation</span> is energy that travels as <span class="highlight" title="moving patterns that carry energy" tabindex="0">waves</span>. It does not need air or matter. This is how the sun heats Earth through space. Radiation can warm your skin on a sunny day. It is different from conduction and convection.
+        </p>
+
+        <p class="text medium">
+          <span class="highlight" title="energy transfer by waves" tabindex="0">Radiation</span> is the transfer of energy through <span class="highlight" title="moving patterns that carry energy" tabindex="0">waves</span> and does not require matter. This is how energy from the sun travels through space. All objects can emit radiation, especially when warm. This allows heat to move without touching another object. It is an important way energy moves on Earth.
+        </p>
+
+        <p class="text hard" style="display:none;">
+          <span class="highlight" title="the transfer of energy by electromagnetic waves" tabindex="0">Radiation</span> transfers energy as <span class="highlight" title="oscillating disturbances that carry energy through space" tabindex="0">waves</span> through a <span class="highlight" title="a region of space containing no matter" tabindex="0">vacuum</span> and therefore does not rely on particle collisions or fluid movement. Any object above absolute zero emits electromagnetic radiation, with the amount and wavelength distribution depending on temperature. This mechanism allows solar energy to cross space and reach Earth’s surface. Radiative transfer can occur without direct contact between objects. It is fundamental to planetary heating, cooling, and energy balance.
+        </p>
+
+        <div class="quiz">
+          <p>Radiation needs particles to transfer energy.</p>
+          <div class="quiz-buttons">
+            <button type="button" onclick="check(event, this, false)">True</button>
+            <button type="button" onclick="check(event, this, true)">False</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sun-success" id="sunSuccess">
+      <span class="sun-icon">☀️</span>
+      <div class="sun-text">Success!</div>
+    </div>
+  </div>
+
+  <script>
+    function toggle(section) {
+      if (!(section instanceof HTMLElement)) return;
+      section.classList.toggle('open');
+    }
+
+    function setLevel(event, button, level) {
+      event.stopPropagation();
+      const sectionContent = button.closest('.section-content');
+      if (!sectionContent) return;
+
+      const texts = sectionContent.querySelectorAll('.text');
+      texts.forEach(text => {
+        text.style.display = text.classList.contains(level) ? 'block' : 'none';
+      });
+
+      const levelButtons = sectionContent.querySelectorAll('.level-btn');
+      levelButtons.forEach(btn => btn.classList.remove('active'));
+      button.classList.add('active');
+    }
+
+    function check(event, button, correct) {
+      event.stopPropagation();
+      const quiz = button.closest('.quiz');
+      if (!quiz || quiz.dataset.answered === 'true') return;
+
+      quiz.dataset.answered = 'true';
+      quiz.dataset.correct = correct ? 'true' : 'false';
+
+      const buttons = quiz.querySelectorAll('button');
+      buttons.forEach(btn => {
+        btn.disabled = true;
+      });
+
+      button.style.background = correct ? 'var(--correct)' : 'var(--incorrect)';
+      updateSuccessSun();
+    }
+
+    function updateSuccessSun() {
+      const quizzes = document.querySelectorAll('.quiz');
+      const allAnswered = Array.from(quizzes).every(quiz => quiz.dataset.answered === 'true');
+      const allCorrect = Array.from(quizzes).every(quiz => quiz.dataset.correct === 'true');
+      const sun = document.getElementById('sunSuccess');
+      if (!sun) return;
+
+      if (allAnswered && allCorrect) {
+        sun.classList.add('show');
+      } else {
+        sun.classList.remove('show');
+      }
+    }
+
+    function runTests() {
+      console.assert(typeof toggle === 'function', 'toggle should be defined');
+      console.assert(typeof setLevel === 'function', 'setLevel should be defined');
+      console.assert(typeof check === 'function', 'check should be defined');
+
+      const sections = document.querySelectorAll('.section');
+      console.assert(sections.length === 5, 'There should be 5 sections');
+
+      const quizzes = document.querySelectorAll('.quiz');
+      console.assert(quizzes.length === 5, 'There should be 5 quizzes');
+
+      const sun = document.getElementById('sunSuccess');
+      console.assert(!!sun, 'Success sun should exist');
+    }
+
+    document.addEventListener('DOMContentLoaded', runTests);
+  </script>
+</body>
+</html>

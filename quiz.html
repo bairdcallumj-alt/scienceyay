@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Matter, Energy & Electricity Quiz</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f4f4;
+    padding: 20px;
+    text-align: center;
+}
+
+.quiz-container {
+    max-width: 900px;
+    margin: auto;
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+.level {
+    margin-top: 30px;
+    border-top: 2px solid #ddd;
+    padding-top: 10px;
+    text-align: left;
+}
+
+.result {
+    font-weight: bold;
+    margin-top: 5px;
+}
+
+button {
+    margin-top: 20px;
+    padding: 10px 20px;
+    background: #007BFF;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+#sun {
+    font-size: 50px;
+    opacity: 0.3;
+}
+
+#sun.active {
+    opacity: 1;
+    color: orange;
+}
+</style>
+
+</head>
+<body>
+
+<h1>⚡ Matter, Energy & Electricity Quiz</h1>
+<div id="sun">☀️</div>
+
+<div class="quiz-container">
+
+<!-- EMERGING -->
+<div class="level">
+<h2>🌱 Emerging (Know)</h2>
+
+<div class="question" data-answer="a">
+<p>1. What are the three ways thermal energy is transferred?</p>
+<label><input type="radio" name="q1" value="a"> Conduction, convection, radiation</label><br>
+<label><input type="radio" name="q1" value="b"> Heat, light, sound</label><br>
+<label><input type="radio" name="q1" value="c"> Solid, liquid, gas</label>
+<div class="result" id="r1"></div>
+</div>
+
+<div class="question" data-answer="b">
+<p>2. What is current?</p>
+<label><input type="radio" name="q2" value="a"> Stored energy</label><br>
+<label><input type="radio" name="q2" value="b"> Flow of electric charge</label><br>
+<label><input type="radio" name="q2" value="c"> Heat energy</label>
+<div class="result" id="r2"></div>
+</div>
+
+</div>
+
+<!-- DEVELOPING -->
+<div class="level">
+<h2>🌿 Developing (Understand)</h2>
+
+<div class="question" data-answer="c">
+<p>3. Why does hot air rise?</p>
+<label><input type="radio" name="q3" value="a"> It becomes heavier</label><br>
+<label><input type="radio" name="q3" value="b"> It stops moving</label><br>
+<label><input type="radio" name="q3" value="c"> It becomes less dense</label>
+<div class="result" id="r3"></div>
+</div>
+
+<div class="question" data-answer="a">
+<p>4. Why does static electricity occur?</p>
+<label><input type="radio" name="q4" value="a"> Charge builds up from friction</label><br>
+<label><input type="radio" name="q4" value="b"> Current flows in a circuit</label><br>
+<label><input type="radio" name="q4" value="c"> Voltage increases</label>
+<div class="result" id="r4"></div>
+</div>
+
+</div>
+
+<!-- CONSOLIDATING -->
+<div class="level">
+<h2>🌳 Consolidating (Apply)</h2>
+
+<div class="question" data-answer="b">
+<p>5. Which material is a conductor?</p>
+<label><input type="radio" name="q5" value="a"> Plastic</label><br>
+<label><input type="radio" name="q5" value="b"> Metal</label><br>
+<label><input type="radio" name="q5" value="c"> Rubber</label>
+<div class="result" id="r5"></div>
+</div>
+
+<div class="question" data-answer="c">
+<p>6. What happens in a series circuit if one component breaks?</p>
+<label><input type="radio" name="q6" value="a"> Everything still works</label><br>
+<label><input type="radio" name="q6" value="b"> Only one part stops</label><br>
+<label><input type="radio" name="q6" value="c"> The whole circuit stops</label>
+<div class="result" id="r6"></div>
+</div>
+
+</div>
+
+<!-- PROFICIENT -->
+<div class="level">
+<h2>🚀 Proficient (Reason)</h2>
+
+<div class="question" data-answer="a">
+<p>7. Why does a metal spoon feel hotter than a wooden spoon in hot water?</p>
+<label><input type="radio" name="q7" value="a"> Metal conducts heat better</label><br>
+<label><input type="radio" name="q7" value="b"> Wood is heavier</label><br>
+<label><input type="radio" name="q7" value="c"> Metal creates heat</label>
+<div class="result" id="r7"></div>
+</div>
+
+<div class="question" data-answer="b">
+<p>8. What happens to total resistance in a parallel circuit?</p>
+<label><input type="radio" name="q8" value="a"> It increases</label><br>
+<label><input type="radio" name="q8" value="b"> It decreases</label><br>
+<label><input type="radio" name="q8" value="c"> It stays the same</label>
+<div class="result" id="r8"></div>
+</div>
+
+</div>
+
+<!-- EXCEEDING -->
+<div class="level">
+<h2>🔥 Exceeding (Deep Thinking)</h2>
+
+<div class="question" data-answer="c">
+<p>9. Why does ice float on water?</p>
+<label><input type="radio" name="q9" value="a"> Ice is heavier</label><br>
+<label><input type="radio" name="q9" value="b"> Ice has more energy</label><br>
+<label><input type="radio" name="q9" value="c"> Ice is less dense than liquid water</label>
+<div class="result" id="r9"></div>
+</div>
+
+<div class="question" data-answer="a">
+<p>10. If you add more branches to a parallel circuit, what happens to current?</p>
+<label><input type="radio" name="q10" value="a"> Total current increases</label><br>
+<label><input type="radio" name="q10" value="b"> Current stops</label><br>
+<label><input type="radio" name="q10" value="c"> Voltage disappears</label>
+<div class="result" id="r10"></div>
+</div>
+
+</div>
+
+<button onclick="checkAnswers()">Check Answers</button>
+
+<div id="finalScore" style="margin-top:20px; font-size:20px;"></div>
+
+</div>
+
+<script>
+function checkAnswers() {
+    let questions = document.querySelectorAll(".question");
+    let score = 0;
+
+    questions.forEach((q, index) => {
+        let answer = q.dataset.answer;
+        let selected = q.querySelector("input:checked");
+        let result = document.getElementById("r" + (index + 1));
+
+        if (selected) {
+            if (selected.value === answer) {
+                result.innerHTML = "✅ Correct";
+                result.style.color = "green";
+                score++;
+            } else {
+                result.innerHTML = "❌ Not quite";
+                result.style.color = "red";
+            }
+        } else {
+            result.innerHTML = "⚠️ Choose an answer";
+            result.style.color = "orange";
+        }
+    });
+
+    document.getElementById("finalScore").innerHTML =
+        "Score: " + score + " / " + questions.length;
+
+    if (score === questions.length) {
+        document.getElementById("sun").classList.add("active");
+    }
+}
+</script>
+
+</body>
+</html>

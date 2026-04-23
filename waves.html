@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Waves and the Electromagnetic Spectrum</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(180deg, #081226, #0f2346);
+      color: white;
+      line-height: 1.5;
+    }
+
+    .page {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 28px 20px 60px;
+    }
+
+    h1, h2, h3 {
+      text-align: center;
+      margin-top: 0;
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      margin-bottom: 20px;
+    }
+
+    .panel {
+      background: rgba(255,255,255,0.10);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 20px;
+      padding: 26px;
+      margin: 22px 0;
+      box-shadow: 0 14px 34px rgba(0,0,0,0.22);
+    }
+
+    .intro-text {
+      text-align: center;
+      max-width: 940px;
+      margin: 0 auto 12px;
+      color: #edf2ff;
+      font-size: 1.02rem;
+    }
+
+    .cloze-paragraph {
+      max-width: 1020px;
+      margin: 26px auto 10px;
+      font-size: 1.12rem;
+      text-align: center;
+      line-height: 2.1;
+    }
+
+    .blank {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 135px;
+      padding: 6px 10px;
+      margin: 4px 3px;
+      border-radius: 12px;
+      border: 2px dashed rgba(255,255,255,0.45);
+      background: rgba(255,255,255,0.05);
+      vertical-align: middle;
+      min-height: 44px;
+      transition: 0.2s ease;
+    }
+
+    .blank.hovered {
+      border-color: #facc15;
+      background: rgba(250, 204, 21, 0.12);
+      transform: scale(1.03);
+    }
+
+    .word-bank {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      margin-top: 22px;
+    }
+
+    .word {
+      background: #334155;
+      color: white;
+      padding: 10px 14px;
+      border-radius: 12px;
+      cursor: grab;
+      border: 1px solid rgba(255,255,255,0.15);
+      font-weight: bold;
+      user-select: none;
+      transition: 0.2s ease;
+    }
+
+    .word.used {
+      opacity: 0.38;
+      cursor: default;
+      transform: scale(0.98);
+    }
+
+    .feedback {
+      text-align: center;
+      margin-top: 16px;
+      min-height: 28px;
+      font-weight: bold;
+      font-size: 1.02rem;
+    }
+
+    .success { color: #86efac; }
+    .error { color: #fca5a5; }
+
+    .check-btn, .reset-btn {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      margin: 8px 6px 0;
+    }
+
+    .check-btn {
+      background: #22c55e;
+      color: white;
+    }
+
+    .reset-btn {
+      background: #64748b;
+      color: white;
+    }
+
+    .button-row {
+      text-align: center;
+      margin-top: 14px;
+    }
+
+    .locked {
+      opacity: 0.45;
+      pointer-events: none;
+      filter: grayscale(0.15);
+    }
+
+    .unlock-note {
+      text-align: center;
+      font-weight: bold;
+      color: #fcd34d;
+      margin-bottom: 12px;
+    }
+
+    .spectrum-wrapper {
+      margin-top: 18px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 18px;
+      padding: 20px;
+      overflow-x: auto;
+    }
+
+    .spectrum-title {
+      text-align: center;
+      font-weight: bold;
+      margin-bottom: 10px;
+      font-size: 1.1rem;
+    }
+
+    .wave-area {
+      width: 100%;
+      min-width: 980px;
+      margin-bottom: 12px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: rgba(255,255,255,0.03);
+      padding: 10px 0;
+    }
+
+    .wave-svg {
+      width: 100%;
+      height: 150px;
+      display: block;
+    }
+
+    .spectrum-bar {
+      display: grid;
+      grid-template-columns: 1.7fr 1.25fr 1fr 0.8fr 0.7fr 0.65fr;
+      min-width: 980px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid rgba(255,255,255,0.18);
+    }
+
+    .band {
+      min-height: 82px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 12px 8px;
+      font-weight: bold;
+      font-size: 0.95rem;
+    }
+
+    .radio { background: #1d4ed8; }
+    .microwave { background: #2563eb; }
+    .infrared { background: #f97316; }
+    .visible {
+      background: linear-gradient(to right, red, orange, yellow, green, blue, indigo, violet);
+      color: white;
+      text-shadow: 1px 1px 2px black;
+    }
+    .ultraviolet { background: #9333ea; }
+    .xray { background: #e11d48; }
+
+    .spectrum-labels {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      margin-top: 10px;
+      font-size: 0.95rem;
+      color: #e2e8f0;
+      min-width: 980px;
+    }
+
+    .dropzones {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin: 26px 0 20px;
+    }
+
+    .dropzone {
+      background: rgba(255,255,255,0.08);
+      border: 2px dashed rgba(255,255,255,0.45);
+      border-radius: 16px;
+      min-height: 120px;
+      padding: 14px;
+      text-align: center;
+      transition: 0.2s ease;
+    }
+
+    .dropzone.hovered {
+      transform: scale(1.02);
+      border-color: #facc15;
+      background: rgba(250,204,21,0.12);
+    }
+
+    .dropzone h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+    }
+
+    .items {
+      text-align: center;
+      margin-top: 10px;
+    }
+
+    .item-bank {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      margin-top: 12px;
+    }
+
+    .item {
+      background: #334155;
+      color: white;
+      padding: 12px 16px;
+      border-radius: 12px;
+      cursor: grab;
+      border: 1px solid rgba(255,255,255,0.15);
+      font-weight: bold;
+      user-select: none;
+    }
+
+    .item.correct {
+      background: #16a34a;
+    }
+
+    .mix-match-box {
+      text-align: center;
+      color: #e2e8f0;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 900px) {
+      .dropzones {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 650px) {
+      .dropzones {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <h1>🌊 Waves and the Electromagnetic Spectrum</h1>
+
+    <div class="panel">
+      <h2>What are waves?</h2>
+      <p class="intro-text">
+        Waves are patterns that transfer energy from one place to another. Some waves move through materials like air or water,
+        while electromagnetic waves can travel through empty space. As wavelength gets shorter, frequency gets higher.
+      </p>
+
+      <h3>Cloze Activity</h3>
+      <p class="intro-text">Drag the correct words into the paragraph. When you get them all right, the spectrum activity unlocks.</p>
+
+      <div class="cloze-paragraph">
+        Waves transfer
+        <span class="blank" data-answer="energy"></span>
+        from one place to another. Electromagnetic waves can travel through
+        <span class="blank" data-answer="space"></span>.
+        On the electromagnetic spectrum, long wavelengths have lower
+        <span class="blank" data-answer="frequency"></span>,
+        while short wavelengths have higher
+        <span class="blank" data-answer="frequency"></span>.
+        Human eyes detect
+        <span class="blank" data-answer="visible light"></span>,
+        and hospital machines can use
+        <span class="blank" data-answer="x-rays"></span>
+        to see inside the body.
+      </div>
+
+      <div class="word-bank" id="wordBank">
+        <div class="word" draggable="true" data-word-id="w1" data-word="visible light">visible light</div>
+        <div class="word" draggable="true" data-word-id="w2" data-word="frequency">frequency</div>
+        <div class="word" draggable="true" data-word-id="w3" data-word="energy">energy</div>
+        <div class="word" draggable="true" data-word-id="w4" data-word="x-rays">x-rays</div>
+        <div class="word" draggable="true" data-word-id="w5" data-word="space">space</div>
+        <div class="word" draggable="true" data-word-id="w6" data-word="frequency">frequency</div>
+      </div>
+
+      <div class="button-row">
+        <button class="check-btn" id="checkCloze">Check Answers</button>
+        <button class="reset-btn" id="resetCloze">Reset</button>
+      </div>
+
+      <div class="feedback" id="clozeFeedback"></div>
+    </div>
+
+    <div class="panel locked" id="spectrumSection">
+      <div class="unlock-note" id="unlockNote">Complete the cloze activity to unlock the spectrum challenge.</div>
+
+      <h2>Match the object to the correct part of the spectrum</h2>
+      <p class="intro-text">
+        Drag each object to the correct part of the electromagnetic spectrum. Notice how the wave becomes tighter as the frequency increases.
+      </p>
+
+      <div class="spectrum-wrapper">
+        <div class="spectrum-title">Electromagnetic Spectrum</div>
+
+        <div class="wave-area">
+          <svg class="wave-svg" viewBox="0 0 1200 150" preserveAspectRatio="none" aria-hidden="true">
+            <path
+              d="
+              M0,75
+              C35,25 70,25 105,75
+              S175,125 210,75
+              S280,25 315,75
+              S385,125 420,75
+
+              S470,40 500,75
+              S530,110 560,75
+              S590,40 620,75
+              S650,110 680,75
+
+              S715,50 740,75
+              S765,100 790,75
+              S815,50 840,75
+
+              S860,55 875,75
+              S890,95 905,75
+              S920,55 935,75
+              S950,95 965,75
+              S980,55 995,75
+
+              S1008,58 1020,75
+              S1032,92 1044,75
+              S1056,58 1068,75
+              S1080,92 1092,75
+              S1104,58 1116,75
+              S1128,92 1140,75
+              S1152,58 1164,75
+              S1176,92 1188,75
+              S1194,70 1200,75
+              "
+              fill="none"
+              stroke="white"
+              stroke-width="4"
+              stroke-linecap="round"
+              opacity="0.95"
+            />
+          </svg>
+        </div>
+
+        <div class="spectrum-bar">
+          <div class="band radio">Radio Waves</div>
+          <div class="band microwave">Microwaves</div>
+          <div class="band infrared">Infrared</div>
+          <div class="band visible">Visible Light</div>
+          <div class="band ultraviolet">Ultraviolet</div>
+          <div class="band xray">X-Rays</div>
+        </div>
+
+        <div class="spectrum-labels">
+          <div>⬅ Longer wavelength · Lower frequency</div>
+          <div>Shorter wavelength · Higher frequency ➡</div>
+        </div>
+      </div>
+
+      <div class="dropzones">
+        <div class="dropzone" data-type="radio"><h3>Radio Waves</h3></div>
+        <div class="dropzone" data-type="microwave"><h3>Microwaves</h3></div>
+        <div class="dropzone" data-type="infrared"><h3>Infrared</h3></div>
+        <div class="dropzone" data-type="visible"><h3>Visible Light</h3></div>
+        <div class="dropzone" data-type="ultraviolet"><h3>Ultraviolet</h3></div>
+        <div class="dropzone" data-type="xray"><h3>X-Rays</h3></div>
+      </div>
+
+      <div class="items">
+        <h3>Drag these into the correct place</h3>
+        <div class="item-bank">
+          <div class="item" draggable="true" data-type="radio">AM Radio</div>
+          <div class="item" draggable="true" data-type="microwave">5G Mobile Phone Signal</div>
+          <div class="item" draggable="true" data-type="infrared">TV Remote</div>
+          <div class="item" draggable="true" data-type="visible">Human Eyes</div>
+          <div class="item" draggable="true" data-type="ultraviolet">Bee Vision</div>
+          <div class="item" draggable="true" data-type="xray">Hospital X-Ray</div>
+        </div>
+      </div>
+
+      <div class="feedback" id="spectrumFeedback"></div>
+    </div>
+
+    <div class="panel">
+      <h2>Picture Mix-and-Match Idea</h2>
+      <div class="mix-match-box">
+        Print pictures of a radio tower, mobile phone, remote control, rainbow, bee, and X-ray machine.
+        Students place each picture on the spectrum from longest wavelength to shortest wavelength, then explain why.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let draggedWord = null;
+    let draggedItem = null;
+
+    const blanks = document.querySelectorAll('.blank');
+    const words = document.querySelectorAll('.word');
+    const clozeFeedback = document.getElementById('clozeFeedback');
+    const checkClozeBtn = document.getElementById('checkCloze');
+    const resetClozeBtn = document.getElementById('resetCloze');
+    const spectrumSection = document.getElementById('spectrumSection');
+    const unlockNote = document.getElementById('unlockNote');
+
+    words.forEach(word => {
+      word.addEventListener('dragstart', () => {
+        if (word.classList.contains('used')) return;
+        draggedWord = word;
+      });
+    });
+
+    blanks.forEach(blank => {
+      blank.addEventListener('dragover', e => {
+        e.preventDefault();
+        blank.classList.add('hovered');
+      });
+
+      blank.addEventListener('dragleave', () => {
+        blank.classList.remove('hovered');
+      });
+
+      blank.addEventListener('drop', e => {
+        e.preventDefault();
+        blank.classList.remove('hovered');
+        if (!draggedWord || draggedWord.classList.contains('used')) return;
+
+        if (blank.dataset.wordId) {
+          const oldWord = document.querySelector(`.word[data-word-id="${blank.dataset.wordId}"]`);
+          if (oldWord) oldWord.classList.remove('used');
+        }
+
+        blank.textContent = draggedWord.dataset.word;
+        blank.dataset.word = draggedWord.dataset.word;
+        blank.dataset.wordId = draggedWord.dataset.wordId;
+        draggedWord.classList.add('used');
+      });
+    });
+
+    checkClozeBtn.addEventListener('click', () => {
+      let allCorrect = true;
+      let allFilled = true;
+
+      blanks.forEach(blank => {
+        if (!blank.dataset.word) {
+          allFilled = false;
+          allCorrect = false;
+        } else if (blank.dataset.word !== blank.dataset.answer) {
+          allCorrect = false;
+        }
+      });
+
+      if (!allFilled) {
+        clozeFeedback.textContent = 'Fill all the blanks first.';
+        clozeFeedback.className = 'feedback error';
+        return;
+      }
+
+      if (allCorrect) {
+        clozeFeedback.textContent = 'Excellent — cloze complete. Spectrum activity unlocked.';
+        clozeFeedback.className = 'feedback success';
+        spectrumSection.classList.remove('locked');
+        unlockNote.style.display = 'none';
+      } else {
+        clozeFeedback.textContent = 'A few are not quite right — check and try again.';
+        clozeFeedback.className = 'feedback error';
+      }
+    });
+
+    resetClozeBtn.addEventListener('click', () => {
+      blanks.forEach(blank => {
+        blank.textContent = '';
+        delete blank.dataset.word;
+        delete blank.dataset.wordId;
+      });
+
+      words.forEach(word => word.classList.remove('used'));
+      clozeFeedback.textContent = '';
+      clozeFeedback.className = 'feedback';
+      spectrumSection.classList.add('locked');
+      unlockNote.style.display = 'block';
+    });
+
+    const items = document.querySelectorAll('.item');
+    const dropzones = document.querySelectorAll('.dropzone');
+    const spectrumFeedback = document.getElementById('spectrumFeedback');
+
+    items.forEach(item => {
+      item.addEventListener('dragstart', () => {
+        draggedItem = item;
+      });
+    });
+
+    dropzones.forEach(zone => {
+      zone.addEventListener('dragover', e => {
+        e.preventDefault();
+        zone.classList.add('hovered');
+      });
+
+      zone.addEventListener('dragleave', () => {
+        zone.classList.remove('hovered');
+      });
+
+      zone.addEventListener('drop', e => {
+        e.preventDefault();
+        zone.classList.remove('hovered');
+
+        if (!draggedItem) return;
+
+        if (draggedItem.dataset.type === zone.dataset.type) {
+          zone.appendChild(draggedItem);
+          draggedItem.classList.add('correct');
+          spectrumFeedback.textContent = 'Nice work — that one is correct.';
+          spectrumFeedback.className = 'feedback success';
+          checkSpectrumCompletion();
+        } else {
+          spectrumFeedback.textContent = 'Not quite — try a different part of the spectrum.';
+          spectrumFeedback.className = 'feedback error';
+        }
+      });
+    });
+
+    function checkSpectrumCompletion() {
+      const correctItems = document.querySelectorAll('.item.correct');
+      if (correctItems.length === items.length) {
+        spectrumFeedback.textContent = 'Excellent — you matched the whole electromagnetic spectrum correctly!';
+        spectrumFeedback.className = 'feedback success';
+      }
+    }
+  </script>
+</body>
+</html>

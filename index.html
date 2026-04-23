@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Science Energy Resource - Main Menu</title>
+<style>
+    * { box-sizing: border-box; }
+    body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        background: #f4f4f4;
+        color: #222;
+    }
+    .top-nav {
+        display: flex;
+        flex-wrap: wrap;
+        background: #222;
+        border-bottom: 4px solid #2196F3;
+    }
+    .nav-link {
+        padding: 14px 18px;
+        color: white;
+        text-decoration: none;
+        display: inline-block;
+        transition: background 0.2s ease;
+    }
+    .nav-link:hover {
+        background: #444;
+    }
+    .nav-link.active {
+        background: #2196F3;
+        font-weight: bold;
+    }
+    .hero {
+        background: white;
+        margin: 20px;
+        padding: 24px;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .hero h1 {
+        margin-top: 0;
+        margin-bottom: 8px;
+    }
+    .hero p {
+        margin-bottom: 0;
+        line-height: 1.5;
+    }
+    .page-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 16px;
+        margin: 20px;
+    }
+    .page-card {
+        background: white;
+        padding: 18px;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        border-top: 5px solid #2196F3;
+    }
+    .page-card h3 {
+        margin-top: 0;
+    }
+    .page-card a {
+        display: inline-block;
+        margin-top: 10px;
+        text-decoration: none;
+        color: #2196F3;
+        font-weight: bold;
+    }
+    .section-wrap {
+        margin: 20px;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        overflow: hidden;
+    }
+    .tabs {
+        display: flex;
+        flex-wrap: wrap;
+        background: #333;
+    }
+    .tab {
+        padding: 14px 20px;
+        color: white;
+        cursor: pointer;
+        user-select: none;
+    }
+    .tab:hover {
+        background: #555;
+    }
+    .tab.active {
+        background: #2196F3;
+    }
+    .content {
+        padding: 20px;
+        display: none;
+        background: white;
+    }
+    .content.active {
+        display: block;
+    }
+    h2 {
+        margin-top: 0;
+    }
+    ul {
+        padding-left: 20px;
+    }
+    .footer-note {
+        margin: 20px;
+        padding: 16px;
+        background: #eaf4ff;
+        border-left: 5px solid #2196F3;
+        border-radius: 8px;
+    }
+</style>
+</head>
+<body>
+
+<div class="top-nav">
+    <a class="nav-link active" href="science_energy_resource_index.html">Main Menu</a>
+    <a class="nav-link" href="circuits.html">Circuits</a>
+    <a class="nav-link" href="heat-transfer.html">Heat Transfer</a>
+    <a class="nav-link" href="waves.html">Waves</a>
+    <a class="nav-link" href="real-world.html">Real World</a>
+    <a class="nav-link" href="quiz.html">Quiz</a>
+</div>
+
+<div class="hero">
+    <h1>Science Energy Resource</h1>
+    <p>This page now works as the main menu for your science unit. Students can use the navigation bar to move to the other pages, and this home page still keeps the core energy concepts in one place.</p>
+</div>
+
+<div class="page-grid">
+    <div class="page-card">
+        <h3>Energy Basics</h3>
+        <p>Core ideas about electricity, heat, conduction, convection, and radiation.</p>
+        <a href="science_energy_resource_index.html">Open page</a>
+    </div>
+    <div class="page-card">
+        <h3>Circuits</h3>
+        <p>Build understanding of components, current flow, and simple circuit design.</p>
+        <a href="circuits.html">Open page</a>
+    </div>
+    <div class="page-card">
+        <h3>Heat Transfer</h3>
+        <p>Go deeper into conduction, convection, and radiation with clearer examples.</p>
+        <a href="heat-transfer.html">Open page</a>
+    </div>
+    <div class="page-card">
+        <h3>Waves</h3>
+        <p>Connect energy ideas to waves, light, frequency, and electromagnetic energy.</p>
+        <a href="waves.html">Open page</a>
+    </div>
+    <div class="page-card">
+        <h3>Real World</h3>
+        <p>See how these science ideas work in homes, weather, transport, and technology.</p>
+        <a href="real-world.html">Open page</a>
+    </div>
+    <div class="page-card">
+        <h3>Quiz</h3>
+        <p>Check understanding with review questions and quick science challenges.</p>
+        <a href="quiz.html">Open page</a>
+    </div>
+</div>
+
+<div class="section-wrap">
+    <div class="tabs">
+        <div class="tab active" onclick="openTab(0)">Electricity</div>
+        <div class="tab" onclick="openTab(1)">Heat</div>
+        <div class="tab" onclick="openTab(2)">Conduction</div>
+        <div class="tab" onclick="openTab(3)">Convection</div>
+        <div class="tab" onclick="openTab(4)">Radiation</div>
+    </div>
+
+    <div class="content active">
+        <h2>Electricity</h2>
+        <p><strong>What it is:</strong> A form of energy caused by moving electrons.</p>
+        <p><strong>Where you can find it:</strong> Power outlets, batteries, lightning, circuits.</p>
+        <p><strong>What it looks like:</strong> Sparks, glowing wires, lightning, powered devices working.</p>
+        <h3>Key Words</h3>
+        <ul>
+            <li>Current – flow of electric charge</li>
+            <li>Voltage – push that moves electricity</li>
+            <li>Resistance – slows down electricity</li>
+            <li>Circuit – complete path for electricity</li>
+            <li>Battery – stores electrical energy</li>
+            <li>Conductor – lets electricity flow</li>
+            <li>Insulator – blocks electricity</li>
+        </ul>
+    </div>
+
+    <div class="content">
+        <h2>Heat</h2>
+        <p><strong>What it is:</strong> Energy that makes things warmer by increasing particle movement.</p>
+        <p><strong>Where you can find it:</strong> Sun, fire, heaters, cooking.</p>
+        <p><strong>What it looks like:</strong> Warm objects, glowing materials, steam.</p>
+        <h3>Key Words</h3>
+        <ul>
+            <li>Temperature – how hot or cold something is</li>
+            <li>Thermal energy – heat energy</li>
+            <li>Transfer – movement of heat</li>
+            <li>Insulation – keeps heat in or out</li>
+            <li>Expansion – materials getting bigger when heated</li>
+            <li>Cooling – losing heat</li>
+            <li>Energy – ability to do work</li>
+        </ul>
+    </div>
+
+    <div class="content">
+        <h2>Conduction</h2>
+        <p><strong>What it is:</strong> Heat transfer through direct contact.</p>
+        <p><strong>Where you can find it:</strong> Metal spoons in hot drinks, touching hot surfaces.</p>
+        <p><strong>What it looks like:</strong> Heat moving along a solid object.</p>
+        <h3>Key Words</h3>
+        <ul>
+            <li>Contact – touching directly</li>
+            <li>Solid – state where particles are close together</li>
+            <li>Transfer – movement of heat</li>
+            <li>Conductor – material that transfers heat well</li>
+            <li>Insulator – material that slows heat transfer</li>
+            <li>Particles – tiny pieces of matter</li>
+            <li>Vibration – particles shaking faster when heated</li>
+        </ul>
+    </div>
+
+    <div class="content">
+        <h2>Convection</h2>
+        <p><strong>What it is:</strong> Heat transfer through moving liquids or gases.</p>
+        <p><strong>Where you can find it:</strong> Boiling water, air currents, weather systems.</p>
+        <p><strong>What it looks like:</strong> Circular movement of fluid (currents).</p>
+        <h3>Key Words</h3>
+        <ul>
+            <li>Current – movement of fluid</li>
+            <li>Fluid – liquid or gas</li>
+            <li>Density – how heavy something is for its size</li>
+            <li>Rising – warm fluid moves up</li>
+            <li>Sinking – cool fluid moves down</li>
+            <li>Cycle – repeating movement</li>
+            <li>Transfer – movement of heat</li>
+        </ul>
+    </div>
+
+    <div class="content">
+        <h2>Radiation</h2>
+        <p><strong>What it is:</strong> Heat transfer through waves without needing a medium.</p>
+        <p><strong>Where you can find it:</strong> Sunlight, heat from fires, infrared heaters.</p>
+        <p><strong>What it looks like:</strong> Feeling warmth without touching anything.</p>
+        <h3>Key Words</h3>
+        <ul>
+            <li>Waves – energy moving through space</li>
+            <li>Infrared – type of heat radiation</li>
+            <li>Energy – ability to do work</li>
+            <li>Absorb – take in heat</li>
+            <li>Reflect – bounce heat away</li>
+            <li>Emit – give off energy</li>
+            <li>Source – where energy comes from</li>
+        </ul>
+    </div>
+</div>
+
+<div class="footer-note">
+    <strong>Note:</strong> The menu links are now in place. The five linked pages will open properly once those HTML files are created and saved in the same folder.
+</div>
+
+<script>
+function openTab(index) {
+    let tabs = document.querySelectorAll('.tab');
+    let contents = document.querySelectorAll('.content');
+
+    tabs.forEach(tab => tab.classList.remove('active'));
+    contents.forEach(content => content.classList.remove('active'));
+
+    tabs[index].classList.add('active');
+    contents[index].classList.add('active');
+}
+</script>
+
+</body>
+</html>

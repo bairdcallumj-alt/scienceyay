@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Heat Transfer - Steam Engine Builder</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #eef2f5;
+      color: #1f2a36;
+    }
+    .page {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    .hero {
+      background: white;
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+      border-top: 8px solid #2d8cf0;
+      margin-bottom: 24px;
+    }
+    h1 {
+      margin: 0 0 12px;
+      font-size: 2.4rem;
+    }
+    h2 {
+      margin-top: 0;
+      font-size: 1.5rem;
+    }
+    h3 {
+      margin-top: 0;
+    }
+    p {
+      line-height: 1.5;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 370px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    .panel {
+      background: white;
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    }
+    .parts {
+      display: grid;
+      gap: 14px;
+    }
+    .part {
+      border: 3px solid #d9e2ec;
+      border-radius: 18px;
+      padding: 14px;
+      background: #f9fbfd;
+      cursor: pointer;
+      transition: 0.2s ease;
+      user-select: none;
+      position: relative;
+    }
+    .part:hover:not(.locked) {
+      transform: translateY(-2px);
+      border-color: #2d8cf0;
+    }
+    .part.selected {
+      border-color: #27ae60;
+      background: #ebfff3;
+    }
+    .part.locked {
+      opacity: 0.6;
+      cursor: not-allowed;
+      background: #f0f3f6;
+    }
+    .part.locked::after {
+      content: "🔒 Locked";
+      position: absolute;
+      right: 12px;
+      top: 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #6f7e8a;
+    }
+    .part h3 {
+      margin: 0 0 8px;
+      font-size: 1.05rem;
+    }
+    .part p {
+      margin: 0;
+      font-size: 0.95rem;
+    }
+    .buttons {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .primary { background: #2d8cf0; color: white; }
+    .secondary { background: #dfe8ef; color: #233240; }
+    .success { background: #27ae60; color: white; }
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .quiz-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .term-bank, .definition-bank {
+      display: grid;
+      gap: 10px;
+    }
+    .term-card, .drop-zone {
+      border-radius: 16px;
+      padding: 14px;
+      border: 3px solid #d9e2ec;
+      background: #f9fbfd;
+    }
+    .term-card {
+      font-weight: 700;
+      background: #edf5ff;
+      border-color: #bfd9fb;
+    }
+    .drop-zone {
+      min-height: 88px;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+    .drop-zone:hover {
+      border-color: #2d8cf0;
+      transform: translateY(-1px);
+    }
+    .drop-zone.selected {
+      border-color: #2d8cf0;
+      box-shadow: 0 0 0 4px rgba(45,140,240,0.12);
+    }
+    .drop-zone.correct {
+      border-color: #27ae60;
+      background: #ebfff3;
+    }
+    .drop-zone.incorrect {
+      border-color: #d35454;
+      background: #fff1f1;
+    }
+    .match-label {
+      display: inline-block;
+      margin-top: 10px;
+      background: #2d8cf0;
+      color: white;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-weight: 700;
+      font-size: 0.86rem;
+    }
+    .match-label.correct { background: #27ae60; }
+    .locked-message {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 16px;
+      background: #fff8e8;
+      border: 2px solid #f0d58a;
+      font-weight: 700;
+      color: #7a5c12;
+    }
+
+    .sim-area {
+      background: linear-gradient(180deg, #fefefe 0%, #f0f4f8 100%);
+      border-radius: 24px;
+      padding: 16px;
+      min-height: 760px;
+      position: relative;
+      overflow: hidden;
+    }
+    .engine-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 800px;
+      margin: 0 auto;
+      height: 450px;
+    }
+    .base {
+      position: absolute;
+      left: 70px;
+      right: 70px;
+      bottom: 52px;
+      height: 34px;
+      background: #596674;
+      border-radius: 14px;
+    }
+    .boiler-slot, .pipe-slot, .piston-slot, .wheel-slot, .coal-slot {
+      position: absolute;
+      border: 3px dashed #b7c4d1;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: #6b7b88;
+      font-weight: 700;
+      background: rgba(255,255,255,0.55);
+      padding: 8px;
+    }
+    .boiler-slot { left: 84px; bottom: 106px; width: 190px; height: 165px; }
+    .pipe-slot { left: 246px; bottom: 218px; width: 188px; height: 74px; }
+    .piston-slot { left: 425px; bottom: 170px; width: 185px; height: 96px; }
+    .wheel-slot { right: 62px; bottom: 96px; width: 178px; height: 178px; border-radius: 50%; }
+    .coal-slot { left: 112px; bottom: 40px; width: 130px; height: 44px; }
+
+    .boiler {
+      position: absolute;
+      left: 100px;
+      bottom: 122px;
+      width: 158px;
+      height: 132px;
+      background: #6c7a89;
+      border-radius: 22px;
+      border: 5px solid #46515e;
+      overflow: hidden;
+    }
+    .boiler::before {
+      content: "";
+      position: absolute;
+      right: 24px;
+      top: -55px;
+      width: 34px;
+      height: 64px;
+      background: #596674;
+      border-radius: 10px 10px 0 0;
+      border: 4px solid #46515e;
+      border-bottom: none;
+      z-index: 3;
+    }
+    .boiler::after {
+      content: "";
+      position: absolute;
+      left: 18px;
+      top: 38px;
+      width: 46px;
+      height: 46px;
+      background: #cdd6df;
+      border-radius: 50%;
+      border: 4px solid #46515e;
+      z-index: 3;
+    }
+    .water-level {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 58%;
+      background: linear-gradient(180deg, #7dc6ff 0%, #4da3ec 100%);
+      transition: height 0.8s ease;
+    }
+    .boiler.heating .water-level {
+      height: 42%;
+    }
+    .pressure-cloud {
+      position: absolute;
+      left: 76px;
+      bottom: 76px;
+      width: 70px;
+      height: 38px;
+      background: rgba(225, 234, 241, 0.92);
+      border-radius: 24px;
+      opacity: 0;
+      transform: scale(0.8);
+      transition: 0.35s ease;
+      z-index: 2;
+    }
+    .pressure-cloud::before,
+    .pressure-cloud::after {
+      content: "";
+      position: absolute;
+      background: rgba(225, 234, 241, 0.92);
+      border-radius: 50%;
+    }
+    .pressure-cloud::before {
+      width: 28px;
+      height: 28px;
+      left: 8px;
+      top: -10px;
+    }
+    .pressure-cloud::after {
+      width: 32px;
+      height: 32px;
+      right: 10px;
+      top: -14px;
+    }
+    .boiler.heating .pressure-cloud,
+    .boiler.pressurised .pressure-cloud {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .pipe {
+      position: absolute;
+      left: 248px;
+      bottom: 228px;
+      width: 202px;
+      height: 28px;
+      background: #b97745;
+      border-radius: 14px;
+      border: 4px solid #935e34;
+    }
+    .pipe::after {
+      content: "";
+      position: absolute;
+      right: -10px;
+      top: 0;
+      width: 26px;
+      height: 54px;
+      background: #b97745;
+      border-radius: 14px;
+      border: 4px solid #935e34;
+    }
+
+    .steam-flow {
+      position: absolute;
+      left: 254px;
+      bottom: 232px;
+      width: 215px;
+      height: 70px;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .steam-flow.active { opacity: 1; }
+    .steam-flow span {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      background: rgba(225,234,241,0.92);
+      border-radius: 50%;
+      animation: pipeTravel 1.5s linear infinite;
+    }
+    .steam-flow span:nth-child(1) { left: 0; top: 18px; animation-delay: 0s; }
+    .steam-flow span:nth-child(2) { left: 30px; top: 16px; animation-delay: 0.25s; }
+    .steam-flow span:nth-child(3) { left: 70px; top: 14px; animation-delay: 0.5s; }
+    .steam-flow span:nth-child(4) { left: 120px; top: 12px; animation-delay: 0.75s; }
+    .steam-flow span:nth-child(5) { left: 165px; top: 10px; animation-delay: 1s; }
+    @keyframes pipeTravel {
+      0% { transform: translate(0,0) scale(0.7); opacity: 0; }
+      20% { opacity: 1; }
+      70% { opacity: 1; }
+      100% { transform: translate(34px, 34px) scale(1.2); opacity: 0; }
+    }
+
+    .piston {
+      position: absolute;
+      left: 440px;
+      bottom: 182px;
+      width: 178px;
+      height: 70px;
+      transform-origin: 24px 35px;
+    }
+    .piston .cylinder {
+      position: absolute;
+      left: 0;
+      top: 8px;
+      width: 94px;
+      height: 54px;
+      background: #d7dee6;
+      border: 4px solid #8391a0;
+      border-radius: 18px;
+      overflow: hidden;
+    }
+    .piston .steam-push {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0;
+      background: linear-gradient(90deg, rgba(255,255,255,0.95), rgba(209,222,234,0.95));
+      transition: width 0.45s ease;
+    }
+    .piston .piston-head {
+      position: absolute;
+      left: 12px;
+      top: 12px;
+      width: 18px;
+      height: 38px;
+      background: #95a3b2;
+      border-radius: 8px;
+      transition: transform 0.45s ease;
+      z-index: 2;
+    }
+    .piston .rod {
+      position: absolute;
+      left: 28px;
+      top: 30px;
+      width: 84px;
+      height: 10px;
+      background: #9aa7b5;
+      border-radius: 8px;
+      transition: width 0.45s ease;
+      z-index: 2;
+    }
+    .piston .link {
+      position: absolute;
+      left: 108px;
+      top: 29px;
+      width: 72px;
+      height: 10px;
+      background: #7e8c99;
+      border-radius: 8px;
+      transform-origin: left center;
+    }
+
+    .wheel {
+      position: absolute;
+      right: 70px;
+      bottom: 103px;
+      width: 162px;
+      height: 162px;
+      border-radius: 50%;
+      border: 10px solid #5d6670;
+      background: radial-gradient(circle, #d9e2ea 0 18px, transparent 19px);
+    }
+    .wheel::before, .wheel::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 8px;
+      height: 100%;
+      background: #5d6670;
+      transform: translate(-50%, -50%);
+    }
+    .wheel::after {
+      width: 100%;
+      height: 8px;
+    }
+    .spoke-a, .spoke-b {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 8px;
+      height: 100%;
+      background: #5d6670;
+      transform: translate(-50%, -50%) rotate(45deg);
+    }
+    .spoke-b { transform: translate(-50%, -50%) rotate(-45deg); }
+    .wheel-pin {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #7e8c99;
+      left: 108px;
+      top: 24px;
+      z-index: 3;
+    }
+
+    .coal {
+      position: absolute;
+      left: 122px;
+      bottom: 54px;
+      width: 108px;
+      height: 20px;
+      background: #222;
+      border-radius: 12px;
+      box-shadow: 10px -8px 0 #2b2b2b, 38px -10px 0 #171717, 68px -6px 0 #303030;
+    }
+    .fire {
+      position: absolute;
+      left: 154px;
+      bottom: 74px;
+      width: 48px;
+      height: 60px;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .fire.active { opacity: 1; }
+    .flame1, .flame2, .flame3 {
+      position: absolute;
+      bottom: 0;
+      border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+      transform-origin: bottom center;
+      animation: flicker 0.8s infinite alternate;
+    }
+    .flame1 { left: 12px; width: 24px; height: 50px; background: #ff7a00; }
+    .flame2 { left: 4px; width: 18px; height: 36px; background: #ffd34d; animation-delay: 0.2s; }
+    .flame3 { left: 24px; width: 18px; height: 36px; background: #ffd34d; animation-delay: 0.1s; }
+    @keyframes flicker {
+      from { transform: scaleY(1) rotate(-2deg); }
+      to { transform: scaleY(1.12) rotate(2deg); }
+    }
+
+    .steam-stack {
+      position: absolute;
+      left: 206px;
+      bottom: 256px;
+      width: 90px;
+      height: 132px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+    .steam-stack.active { opacity: 1; }
+    .steam-stack span {
+      position: absolute;
+      bottom: 0;
+      width: 28px;
+      height: 28px;
+      background: rgba(220,230,238,0.9);
+      border-radius: 50%;
+      animation: rise 2.6s infinite ease-in;
+    }
+    .steam-stack span:nth-child(1) { left: 6px; animation-delay: 0s; }
+    .steam-stack span:nth-child(2) { left: 24px; animation-delay: 0.5s; }
+    .steam-stack span:nth-child(3) { left: 10px; animation-delay: 1s; }
+    .steam-stack span:nth-child(4) { left: 36px; animation-delay: 1.5s; }
+    .steam-stack span:nth-child(5) { left: 18px; animation-delay: 2s; }
+    @keyframes rise {
+      0% { transform: translateY(0) scale(0.7); opacity: 0; }
+      25% { opacity: 0.85; }
+      100% { transform: translateY(-100px) scale(1.35); opacity: 0; }
+    }
+
+    .engine.running .wheel {
+      animation: spin 1.3s linear infinite;
+    }
+    .engine.running .wheel-pin {
+      animation: spinPin 1.3s linear infinite;
+      transform-origin: 0px 57px;
+    }
+    .engine.running .piston {
+      animation: pistonDrive 1.3s ease-in-out infinite;
+    }
+    .engine.running .piston .steam-push {
+      animation: steamPush 1.3s ease-in-out infinite;
+    }
+    .engine.running .piston .piston-head {
+      animation: pistonHead 1.3s ease-in-out infinite;
+    }
+    .engine.running .piston .rod {
+      animation: rodStretch 1.3s ease-in-out infinite;
+    }
+    .engine.running .piston .link {
+      animation: linkSwing 1.3s ease-in-out infinite;
+    }
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes spinPin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes pistonDrive {
+      0%, 100% { transform: translateX(0); }
+      50% { transform: translateX(26px); }
+    }
+    @keyframes steamPush {
+      0%, 100% { width: 0; opacity: 0.25; }
+      20% { width: 18px; opacity: 0.7; }
+      50% { width: 64px; opacity: 1; }
+      80% { width: 24px; opacity: 0.55; }
+    }
+    @keyframes pistonHead {
+      0%, 100% { transform: translateX(0); }
+      50% { transform: translateX(32px); }
+    }
+    @keyframes rodStretch {
+      0%, 100% { width: 84px; }
+      50% { width: 112px; }
+    }
+    @keyframes linkSwing {
+      0%, 100% { transform: rotate(18deg); }
+      50% { transform: rotate(-18deg); }
+    }
+
+    .status {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 16px;
+      background: #f6f9fc;
+      font-weight: 700;
+      border: 2px solid #d8e3ec;
+    }
+    .status.ready { background: #ecfff3; border-color: #8fd1aa; color: #146c3a; }
+
+    .knowledge {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 24px;
+    }
+    .fact {
+      background: white;
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+      border-top: 6px solid #2d8cf0;
+    }
+    .small {
+      font-size: 0.93rem;
+      color: #556371;
+    }
+    @media (max-width: 980px) {
+      .grid { grid-template-columns: 1fr; }
+      .engine-wrap { transform: scale(0.88); transform-origin: top center; }
+      .sim-area { min-height: 690px; }
+      .quiz-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 700px) {
+      .page { padding: 14px; }
+      .hero, .panel { padding: 18px; border-radius: 20px; }
+      h1 { font-size: 1.9rem; }
+      .engine-wrap { transform: scale(0.68); height: 360px; margin-left: -62px; margin-right: -62px; }
+      .sim-area { min-height: 560px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <section class="hero">
+      <h1>Heat Transfer</h1>
+      <p><strong>Unlock the steam engine builder</strong> by matching the four big ideas first. When students understand conduction, convection, radiation, and expansion, they earn the engine parts and can make the machine run.</p>
+      <p class="small">Then they build the steam engine by choosing the correct parts. Add the coal, heat the water, build steam pressure, push the piston, and turn the wheel.</p>
+    </section>
+
+    <section class="grid">
+      <div class="panel">
+        <h2>Step 1: Match the heat ideas</h2>
+        <p class="small">Click a term card, then click the matching definition.</p>
+
+        <div class="quiz-grid">
+          <div class="term-bank">
+            <div class="term-card" data-term="conduction">Conduction</div>
+            <div class="term-card" data-term="convection">Convection</div>
+            <div class="term-card" data-term="radiation">Radiation</div>
+            <div class="term-card" data-term="expansion">Expansion</div>
+          </div>
+
+          <div class="definition-bank">
+            <div class="drop-zone" data-match="radiation">
+              Heat travels as waves from a source like the Sun or a fire.
+            </div>
+            <div class="drop-zone" data-match="conduction">
+              Heat moves through a solid when particles pass energy along.
+            </div>
+            <div class="drop-zone" data-match="expansion">
+              Materials usually get bigger when heated and smaller when cooled.
+            </div>
+            <div class="drop-zone" data-match="convection">
+              Heat moves in liquids and gases as warmer parts rise and cooler parts sink.
+            </div>
+          </div>
+        </div>
+
+        <div class="buttons">
+          <button class="secondary" id="resetQuizBtn">Reset matching</button>
+          <button class="primary" id="checkQuizBtn">Check answers</button>
+        </div>
+
+        <div class="locked-message" id="unlockMessage">Steam engine parts are locked until all four matches are correct.</div>
+
+        <hr style="margin: 24px 0; border: none; border-top: 2px solid #e4ebf1;">
+
+        <h2>Step 2: Build the engine</h2>
+        <p class="small">Once the quiz is correct, the parts unlock.</p>
+
+        <div class="parts" id="partsPanel">
+          <div class="part locked" data-part="boiler">
+            <h3>Boiler</h3>
+            <p>Holds the water that gets heated.</p>
+          </div>
+
+          <div class="part locked" data-part="pipe">
+            <h3>Steam Pipe</h3>
+            <p>Takes steam from the boiler to the piston.</p>
+          </div>
+
+          <div class="part locked" data-part="piston">
+            <h3>Piston</h3>
+            <p>Gets pushed by steam and transfers movement to the wheel.</p>
+          </div>
+
+          <div class="part locked" data-part="wheel">
+            <h3>Wheel</h3>
+            <p>Turns when the piston drives it.</p>
+          </div>
+
+          <div class="part locked" data-part="coal">
+            <h3>Coal</h3>
+            <p>Provides the heat energy for the fire.</p>
+          </div>
+        </div>
+
+        <div class="buttons">
+          <button class="primary" id="runBtn" disabled>Start engine</button>
+          <button class="secondary" id="resetBtn">Reset engine</button>
+        </div>
+
+        <div class="status" id="statusBox">First, complete the matching activity to unlock the parts.</div>
+      </div>
+
+      <div class="panel sim-area">
+        <h2>Steam Engine Builder</h2>
+        <div class="engine-wrap engine" id="engineArea">
+          <div class="base"></div>
+
+          <div class="boiler-slot" id="slot-boiler">Boiler</div>
+          <div class="pipe-slot" id="slot-pipe">Pipe</div>
+          <div class="piston-slot" id="slot-piston">Piston</div>
+          <div class="wheel-slot" id="slot-wheel">Wheel</div>
+          <div class="coal-slot" id="slot-coal">Coal</div>
+
+          <div class="fire" id="fire">
+            <div class="flame1"></div>
+            <div class="flame2"></div>
+            <div class="flame3"></div>
+          </div>
+
+          <div class="steam-stack" id="steamStack">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+
+          <div class="steam-flow" id="steamFlow">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+        </div>
+
+        <div class="knowledge">
+          <div class="fact">
+            <h3>Conduction</h3>
+            <p>Heat moves through the metal parts of the engine.</p>
+          </div>
+          <div class="fact">
+            <h3>Convection</h3>
+            <p>Water and steam move as they heat and rise.</p>
+          </div>
+          <div class="fact">
+            <h3>Radiation</h3>
+            <p>The fire gives off heat energy.</p>
+          </div>
+          <div class="fact">
+            <h3>Expansion</h3>
+            <p>Materials usually expand when heated and contract when cooled.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="knowledge" style="margin-top:24px;">
+      <div class="fact">
+        <h3>Density</h3>
+        <p>Most materials are denser as solids than as liquids.</p>
+      </div>
+      <div class="fact">
+        <h3>Water is unusual</h3>
+        <p>Water expands when it freezes, so ice is less dense than liquid water.</p>
+      </div>
+      <div class="fact">
+        <h3>Fourier</h3>
+        <p>Jean-Baptiste Joseph Fourier helped explain how heat conduction works.</p>
+      </div>
+      <div class="fact">
+        <h3>Rankine</h3>
+        <p>W.J.M. Rankine studied steam power and the strange expansion of water.</p>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const parts = document.querySelectorAll('.part');
+    const engineArea = document.getElementById('engineArea');
+    const statusBox = document.getElementById('statusBox');
+    const fire = document.getElementById('fire');
+    const steamStack = document.getElementById('steamStack');
+    const steamFlow = document.getElementById('steamFlow');
+    const runBtn = document.getElementById('runBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const unlockMessage = document.getElementById('unlockMessage');
+    const termCards = document.querySelectorAll('.term-card');
+    const dropZones = document.querySelectorAll('.drop-zone');
+    const checkQuizBtn = document.getElementById('checkQuizBtn');
+    const resetQuizBtn = document.getElementById('resetQuizBtn');
+
+    let selectedTerm = null;
+    let builderUnlocked = false;
+
+    const built = {
+      boiler: false,
+      pipe: false,
+      piston: false,
+      wheel: false,
+      coal: false
+    };
+
+    const partMarkup = {
+      boiler: `
+        <div class="boiler" id="built-boiler">
+          <div class="water-level"></div>
+          <div class="pressure-cloud"></div>
+        </div>`,
+      pipe: '<div class="pipe" id="built-pipe"></div>',
+      piston: `
+        <div class="piston" id="built-piston">
+          <div class="cylinder">
+            <div class="steam-push"></div>
+            <div class="piston-head"></div>
+          </div>
+          <div class="rod"></div>
+          <div class="link"></div>
+        </div>`,
+      wheel: '<div class="wheel" id="built-wheel"><div class="spoke-a"></div><div class="spoke-b"></div><div class="wheel-pin"></div></div>',
+      coal: '<div class="coal" id="built-coal"></div>'
+    };
+
+    function updateStatus(message, ready = false) {
+      statusBox.textContent = message;
+      statusBox.classList.toggle('ready', ready);
+    }
+
+    function allPartsAdded() {
+      return Object.values(built).every(Boolean);
+    }
+
+    function unlockBuilder() {
+      builderUnlocked = true;
+      parts.forEach(part => part.classList.remove('locked'));
+      runBtn.disabled = false;
+      unlockMessage.textContent = 'Nice work. The steam engine parts are unlocked.';
+      unlockMessage.style.background = '#ecfff3';
+      unlockMessage.style.borderColor = '#8fd1aa';
+      unlockMessage.style.color = '#146c3a';
+      updateStatus('The parts are unlocked. Build the engine.', true);
+    }
+
+    function resetEngineVisuals() {
+      fire.classList.remove('active');
+      steamStack.classList.remove('active');
+      steamFlow.classList.remove('active');
+      engineArea.classList.remove('running');
+      const boiler = document.getElementById('built-boiler');
+      if (boiler) boiler.classList.remove('heating', 'pressurised');
+    }
+
+    function addPart(partName, element) {
+      if (!builderUnlocked) {
+        updateStatus('The parts are still locked. Complete the matching activity first.');
+        return;
+      }
+      if (built[partName]) return;
+
+      built[partName] = true;
+      element.classList.add('selected');
+      engineArea.insertAdjacentHTML('beforeend', partMarkup[partName]);
+
+      if (partName === 'coal') {
+        fire.classList.add('active');
+        updateStatus('Nice. The coal is in place, so the fire can heat the boiler.');
+      } else {
+        updateStatus(`You added the ${partName}. Keep building the steam engine.`);
+      }
+
+      if (allPartsAdded()) {
+        updateStatus('Your steam engine is complete. Press “Start engine”.', true);
+      }
+    }
+
+    parts.forEach(part => {
+      part.addEventListener('click', () => {
+        const partName = part.dataset.part;
+        addPart(partName, part);
+      });
+    });
+
+    termCards.forEach(card => {
+      card.addEventListener('click', () => {
+        termCards.forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+        selectedTerm = card.dataset.term;
+      });
+    });
+
+    dropZones.forEach(zone => {
+      zone.addEventListener('click', () => {
+        if (!selectedTerm) return;
+        zone.dataset.chosen = selectedTerm;
+        zone.classList.remove('incorrect');
+        dropZones.forEach(z => z.classList.remove('selected'));
+        zone.classList.add('selected');
+
+        const existing = zone.querySelector('.match-label');
+        if (existing) existing.remove();
+
+        const label = document.createElement('div');
+        label.className = 'match-label';
+        label.textContent = selectedTerm;
+        zone.appendChild(label);
+      });
+    });
+
+    checkQuizBtn.addEventListener('click', () => {
+      let correctCount = 0;
+
+      dropZones.forEach(zone => {
+        const chosen = zone.dataset.chosen;
+        const correct = zone.dataset.match;
+        zone.classList.remove('correct', 'incorrect', 'selected');
+
+        const label = zone.querySelector('.match-label');
+        if (!chosen) {
+          zone.classList.add('incorrect');
+          return;
+        }
+
+        if (chosen === correct) {
+          zone.classList.add('correct');
+          correctCount++;
+          if (label) label.classList.add('correct');
+        } else {
+          zone.classList.add('incorrect');
+          if (label) label.classList.remove('correct');
+        }
+      });
+
+      if (correctCount === 4) {
+        unlockBuilder();
+      } else {
+        updateStatus(`You have ${correctCount} out of 4 correct. Fix the red ones to unlock the engine.`);
+      }
+    });
+
+    resetQuizBtn.addEventListener('click', () => {
+      selectedTerm = null;
+      termCards.forEach(card => card.classList.remove('selected'));
+      dropZones.forEach(zone => {
+        zone.classList.remove('correct', 'incorrect', 'selected');
+        delete zone.dataset.chosen;
+        const label = zone.querySelector('.match-label');
+        if (label) label.remove();
+      });
+
+      if (!builderUnlocked) {
+        updateStatus('First, complete the matching activity to unlock the parts.');
+      }
+    });
+
+    runBtn.addEventListener('click', () => {
+      if (!builderUnlocked) {
+        updateStatus('Complete the matching activity first.');
+        return;
+      }
+
+      if (!allPartsAdded()) {
+        updateStatus('You need all five parts before the steam engine can run.');
+        return;
+      }
+
+      resetEngineVisuals();
+      fire.classList.add('active');
+
+      const boiler = document.getElementById('built-boiler');
+      if (boiler) {
+        boiler.classList.add('heating');
+        setTimeout(() => boiler.classList.add('pressurised'), 700);
+      }
+
+      setTimeout(() => steamStack.classList.add('active'), 350);
+      setTimeout(() => steamFlow.classList.add('active'), 800);
+      setTimeout(() => engineArea.classList.add('running'), 900);
+
+      updateStatus('The fire heats the water, steam pressure builds in the boiler, steam pushes the piston, and the wheel turns.', true);
+    });
+
+    resetBtn.addEventListener('click', () => {
+      Object.keys(built).forEach(key => built[key] = false);
+      document.querySelectorAll('#built-boiler, #built-pipe, #built-piston, #built-wheel, #built-coal').forEach(el => el.remove());
+      parts.forEach(part => part.classList.remove('selected'));
+      resetEngineVisuals();
+
+      if (builderUnlocked) {
+        updateStatus('Build the engine with the unlocked parts.');
+      } else {
+        updateStatus('First, complete the matching activity to unlock the parts.');
+      }
+    });
+  </script>
+</body>
+</html>
